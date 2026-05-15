@@ -1,0 +1,10 @@
+apiVersion: v2
+name: project-operator
+description: BIT project operator helm chart
+icon: https://www.example.com/logo.svg
+
+type: application
+
+version: 1.0.0
+
+appVersion: "1.0.0-demo"

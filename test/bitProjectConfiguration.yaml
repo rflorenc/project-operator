@@ -1,0 +1,5 @@
+apiVersion: project.example.com/v2
+kind: BITProjectConfiguration
+metadata:
+  name: default
+spec: {}

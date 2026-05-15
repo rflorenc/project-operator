@@ -1,0 +1,75 @@
+{{- if eq (.Values.operator.skipWebhook | toString) "false" }}
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: webhook.project.example.com
+  annotations:
+    service.beta.openshift.io/inject-cabundle: "true"
+webhooks:
+  - admissionReviewVersions:
+      - v1
+      - v1beta1
+    clientConfig:
+      caBundle: Cg==
+      service:
+        name: {{ template "project-operator.webhookServiceName" . }}
+        namespace: {{ .Release.Namespace }}
+        path: /validate-project-example-com-v2-bitproject
+    failurePolicy: Fail
+    name: vbitproject.kb.io
+    rules:
+      - apiGroups:
+          - project.example.com
+        apiVersions:
+          - v2
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - bitprojects
+    sideEffects: None
+  - admissionReviewVersions:
+      - v1
+      - v1beta1
+    clientConfig:
+      caBundle: Cg==
+      service:
+        name: {{ template "project-operator.webhookServiceName" . }}
+        namespace: {{ .Release.Namespace }}
+        path: /validate-project-example-com-v2-bitprojectconfiguration
+    failurePolicy: Fail
+    name: vbitprojectconfiguration.kb.io
+    rules:
+      - apiGroups:
+          - project.example.com
+        apiVersions:
+          - v2
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - bitprojectconfigurations
+    sideEffects: None
+  - admissionReviewVersions:
+      - v1
+      - v1beta1
+    clientConfig:
+      caBundle: Cg==
+      service:
+        name: {{ template "project-operator.webhookServiceName" . }}
+        namespace: {{ .Release.Namespace }}
+        path: /validate-project-example-com-v2-bitprojectrequest
+    failurePolicy: Fail
+    name: vbitprojectrequest.kb.io
+    rules:
+      - apiGroups:
+          - project.example.com
+        apiVersions:
+          - v2
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - bitprojectrequests
+    sideEffects: None
+{{ end }}

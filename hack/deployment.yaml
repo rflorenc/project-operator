@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ template "project-operator.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+  {{- include "project-operator.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+  {{- include "project-operator.selectorLabels" . | nindent 6 }}
+  replicas: 1
+  template:
+    metadata:
+      labels:
+    {{- include "project-operator.selectorLabels" . | nindent 8 }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - command:
+            - /opt/go/project-operator
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: CONFIG_CONFIGMAP_NAME
+              value: {{ template "project-operator.configName" . }}
+            - name: LEADER_ELECT
+              value: 'true'
+            - name: SKIP_CONTROLLER
+              value: '{{ .Values.operator.skipController }}'
+            - name: SKIP_WEBHOOK
+              value: '{{ .Values.operator.skipWebhook }}'
+            - name: PRINT_PATCH_DATA
+              value: '{{ .Values.operator.printPatchData }}'
+            - name: DISABLE_JSON_LOG
+              value: '{{ .Values.operator.disableJsonLog }}'
+          image: {{ .Values.operator.image.name }}:{{ .Values.operator.image.version }}
+          imagePullPolicy: {{ .Values.operator.image.pullPolicy }}
+          name: operator
+          securityContext:
+            allowPrivilegeEscalation: false
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          ports:
+            - containerPort: 8080
+              name: metrics
+            - containerPort: 8081
+              name: probes
+            - containerPort: 9443
+              name: webhook
+          resources:
+          {{- .Values.operator.resources | toYaml | nindent 12 }}
+          volumeMounts:
+            - mountPath: /opt/go/certs
+              name: "webhook-certs"
+              readOnly: true
+            - mountPath: /opt/go/mail-credentials
+              name: "mail-credentials"
+              readOnly: true
+            - name: ca-bundle
+              # golang cert file location: https://golang.org/src/crypto/x509/root_linux.go
+              mountPath: /etc/pki/tls/certs/
+              readOnly: true
+      serviceAccountName: {{ template "project-operator.serviceAccountName" . }}
+      terminationGracePeriodSeconds: 10
+      volumes:
+        - name: "webhook-certs"
+          secret:
+            defaultMode: 420
+            secretName: {{ template "project-operator.webhookServiceName" . }}
+        - name: "mail-credentials"
+          secret:
+            defaultMode: 420
+            secretName:  {{ template "project-operator.mailSecretName" . }}
+        - configMap:
+            defaultMode: 420
+            name: {{ template "project-operator.caBundleName" . }}
+          name: ca-bundle

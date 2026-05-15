@@ -1,0 +1,32 @@
+apiVersion: console.openshift.io/v1
+kind: ConsoleYAMLSample
+metadata:
+  name: bit-project-request
+spec:
+  targetResource:
+    apiVersion: project.example.com/v2
+    kind: BITProjectRequest
+  title: Default BITProjectRequest
+  description: Request a new project on BIT OpenShift
+  yaml: |
+    apiVersion: project.example.com/v2
+    kind: BITProjectRequest
+    metadata:
+      # project name
+      name: TODO
+    spec:
+      classification: TODO # C1;C2;C3;C3+;PCI
+      access:
+        editors:
+          - name: TODO
+        viewers: []
+      orgGroup:
+        # Org Group of your project
+        - id: TODO
+          environment: TODO
+          instances: []
+      # the service code used for chargeback
+      serviceCode: TODO
+      # add one or more contact email addresses
+      contactEmails:
+        - TODO

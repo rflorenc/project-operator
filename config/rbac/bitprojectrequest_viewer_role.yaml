@@ -1,0 +1,20 @@
+# permissions for end users to view bitprojectrequests.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bitprojectrequest-viewer-role
+rules:
+- apiGroups:
+  - project.example.com
+  resources:
+  - bitprojectrequests
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - project.example.com
+  resources:
+  - bitprojectrequests/status
+  verbs:
+  - get

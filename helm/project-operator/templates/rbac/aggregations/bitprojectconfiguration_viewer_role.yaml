@@ -1,0 +1,23 @@
+# permissions for end users to view bitprojectconfigurations.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bitprojectconfiguration-viewer-role
+  labels:
+    {{- include "project-operator.labels" . | nindent 4 }}
+    rbac.authorization.k8s.io/aggregate-to-view: "true"
+rules:
+  - apiGroups:
+      - project.example.com
+    resources:
+      - bitprojectconfigurations
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - project.example.com
+    resources:
+      - bitprojectconfigurations/status
+    verbs:
+      - get

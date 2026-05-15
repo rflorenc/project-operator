@@ -1,0 +1,21 @@
+digraph "" {
+	graph [bb="0,0,569.57,36"];
+	node [color=black,
+		label="\N"
+	];
+	"Cluster Scoped - shared"	 [color=gray,
+		height=0.5,
+		pos="103.02,18",
+		style=filled,
+		width=2.8615];
+	Namespaced	 [color=darkolivegreen3,
+		height=0.5,
+		pos="284.02,18",
+		style=filled,
+		width=1.6768];
+	"Cluster Scoped - owned"	 [color=cornflowerblue,
+		height=0.5,
+		pos="466.02,18",
+		style=filled,
+		width=2.8766];
+}

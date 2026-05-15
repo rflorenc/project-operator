@@ -1,0 +1,7 @@
+apiVersion: project.example.com/v1
+kind: BITProjectConfiguration
+metadata:
+  name: bitprojectconfiguration-sample
+spec:
+  # Add fields here
+  foo: bar

@@ -1,0 +1,2 @@
+1. helm templates/* are applied only once, at operator deployment time.
+2. resources/config is applied to every new requested namespace.

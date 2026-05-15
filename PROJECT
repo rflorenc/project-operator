@@ -1,0 +1,59 @@
+domain: example.com
+layout: go.kubebuilder.io/v3
+plugins:
+  manifests.sdk.operatorframework.io/v2: {}
+  scorecard.sdk.operatorframework.io/v2: {}
+projectName: project-operator
+repo: github.com/bit/project-operator
+resources:
+- api:
+    crdVersion: v2
+  controller: true
+  domain: example.com
+  group: project
+  kind: BITProjectRequest
+  path: github.com/bit/project-operator/api/v2
+  version: v2
+  webhooks:
+    defaulting: true
+    validation: true
+    webhookVersion: v2
+- api:
+    crdVersion: v2
+    namespaced: true
+  controller: true
+  domain: example.com
+  group: project
+  kind: BITProject
+  path: github.com/bit/project-operator/api/v2
+  version: v2
+  webhooks:
+    defaulting: true
+    validation: true
+    webhookVersion: v2
+- api:
+    crdVersion: v2
+  controller: true
+  domain: example.com
+  group: project
+  kind: BITProjectConfiguration
+  path: github.com/bit/project-operator/api/v2
+  version: v2
+  webhooks:
+    defaulting: true
+    validation: true
+    webhookVersion: v2
+- api:
+    crdVersion: v2
+    namespaced: true
+  controller: true
+  domain: example.com
+  group: project
+  kind: BreakGlassRequest
+  path: github.com/bit/project-operator/api/v2
+  version: v2
+  webhooks:
+    defaulting: true
+    validation: true
+    webhookVersion: v2
+version: "3"

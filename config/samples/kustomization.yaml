@@ -1,0 +1,10 @@
+## Append samples you want in your CSV to this file as resources ##
+resources:
+- project_v1_projectrequest.yaml
+- project_v1_project.yaml
+- project_v1_projectconfiguration.yaml
+- project_v1_bitprojectrequest.yaml
+- project_v1_bitproject.yaml
+- project_v1_bitprojectconfiguration.yaml
+- project_v1_breakglassrequest.yaml
+#+kubebuilder:scaffold:manifestskustomizesamples

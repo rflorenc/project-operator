@@ -1,0 +1,127 @@
+operator:
+  image:
+    name:
+    version:
+    pullPolicy: IfNotPresent
+
+  skipController: false
+  skipWebhook: true
+  printPatchData: false
+  disableJsonLog: false
+
+  resources:
+    limits:
+      cpu: 100m
+      memory: 100Mi
+    requests:
+      cpu: 100m
+      memory: 50Mi
+
+config:
+  clusterName: crc
+  mail:
+    enabled: false
+    host: smtpauth.example.net
+    port: 25
+    sender: noreply-ocp@example.com
+    helpdesk: someone@example.com
+  alerting:
+    severity: warning
+    respType: MAIL
+    alarmType: AUTO_OM
+  clusterRoles:
+    defaultEdit: bit-project-edit
+    defaultView: bit-project-view
+    editRoles:
+      bit-project-edit:
+        from: edit
+        additionalRules:
+          - apiGroups:
+              - build.openshift.io
+              - ""
+            resources:
+              - builds/custom
+            verbs:
+              - create
+          - apiGroups:
+              - monitoring.coreos.com
+            resources:
+              - servicemonitors
+              - podmonitors
+              - prometheusrules
+            verbs:
+              - '*'
+          # allow read for role and rolebinding
+          - apiGroups:
+              - authorization.openshift.io
+              - rbac.authorization.k8s.io
+            verbs:
+              - get
+              - list
+            resources:
+              - roles
+              - rolebindings
+        excludedResources:
+          - apiGroup: ""
+            resource: pods/portforward
+          - apiGroup: "networking.k8s.io"
+            resource: networkpolicies
+          - apiGroup: "config.openshift.io"
+            resource: ingresses
+          - apiGroup: "networking"
+            resource: ingresses
+          - apiGroup: "networking.k8s.io"
+            resource: ingresses
+    viewRoles:
+      bit-project-view:
+        from: view
+        additionalRules: [ ]
+        excludedResources:
+          # make sure secrets is not added to view role at all
+          - apiGroup: ""
+            resource: secrets
+  resources:
+    pod:
+      min:
+        cpu: 1m
+        memory: 4Mi
+      max:
+        cpu: "8"
+        memory: 8Gi
+    container:
+      defaultRequest:
+        cpu: 100m
+        memory: 128Mi
+      default:
+        cpu: 500m
+        memory: 256Mi
+      min:
+        cpu: 1m
+        memory: 4Mi
+      max:
+        cpu: "8"
+        memory: 8Gi
+    project:
+      max:
+        cpu: "4"
+        memory: 4Gi
+    userProjectLimits:
+      max:
+        cpu: "8"
+        memory: 16Gi
+    storage:
+      maxTotalStorage: 2Ti
+      maxPvcStorage: 500Gi
+      maxPvc: 10
+    object:
+      max:
+        configmaps: 100
+        replicationcontrollers: 100
+        services: 100
+        secrets: 100
+        pods: 100
+
+  nodeSelector:
+    defaultTemplate: |
+      node-role.kubernetes.io/worker: ''
+    requiredTemplate: ''

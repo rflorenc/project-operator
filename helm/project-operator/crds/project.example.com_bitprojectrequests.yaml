@@ -1,0 +1,185 @@
+
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.4.1
+  creationTimestamp: null
+  name: bitprojectrequests.project.example.com
+spec:
+  group: project.example.com
+  names:
+    kind: BITProjectRequest
+    listKind: BITProjectRequestList
+    plural: bitprojectrequests
+    shortNames:
+    - spr
+    singular: bitprojectrequest
+  scope: Cluster
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.status
+      name: Status
+      type: string
+    - jsonPath: .status.processed
+      name: Processed
+      type: date
+    - jsonPath: .spec.classification
+      name: Classification
+      type: string
+    - jsonPath: .spec.orgGroup
+      name: OrgGroup
+      type: string
+    name: v2
+    schema:
+      openAPIV3Schema:
+        description: BITProjectRequest is the Schema for the bitprojectrequests API
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object. Servers should convert recognized schemas to the latest
+              internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents. Servers may infer this from the endpoint the client
+              submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: BITProjectRequestSpec defines the desired state of BITProjectRequest
+            properties:
+              access:
+                description: Access access config
+                properties:
+                  editors:
+                    description: EditGroups Project editor groups
+                    items:
+                      properties:
+                        kind:
+                          description: ActorType actor types
+                          enum:
+                          - Group
+                          - User
+                          - ServiceAccount
+                          type: string
+                        name:
+                          type: string
+                        namespace:
+                          type: string
+                      required:
+                      - name
+                      type: object
+                    minItems: 1
+                    type: array
+                    x-kubernetes-list-type: atomic
+                  viewers:
+                    description: ViewGroups Project view groups
+                    items:
+                      properties:
+                        kind:
+                          description: ActorType actor types
+                          enum:
+                          - Group
+                          - User
+                          - ServiceAccount
+                          type: string
+                        name:
+                          type: string
+                        namespace:
+                          type: string
+                      required:
+                      - name
+                      type: object
+                    minItems: 0
+                    type: array
+                    x-kubernetes-list-type: atomic
+                required:
+                - editors
+                type: object
+              classification:
+                description: Classification classification is immutable in bit project
+                enum:
+                - C1
+                - C2
+                - C3
+                - C3+
+                - PCI
+                type: string
+              contactEmails:
+                description: ContactEmails a list of contact emails
+                items:
+                  description: EMailType email address type
+                  format: email
+                  type: string
+                minItems: 1
+                type: array
+              orgGroup:
+                description: OrgGroupConfig orgGroup config array
+                items:
+                  description: OrgGroup orgGroup config
+                  properties:
+                    environment:
+                      pattern: ^[A-Z]{2,}$
+                      type: string
+                    id:
+                      type: string
+                    instances:
+                      items:
+                        type: string
+                      nullable: true
+                      type: array
+                      x-kubernetes-list-type: set
+                    name:
+                      type: string
+                  required:
+                  - id
+                  type: object
+                minItems: 1
+                type: array
+              serviceCode:
+                description: ServiceCode Project Service Code
+                pattern: ^[A-Z0-9]{4}$
+                type: string
+            required:
+            - access
+            - classification
+            - contactEmails
+            - orgGroup
+            - serviceCode
+            type: object
+          status:
+            description: BITProjectRequestStatus defines the observed state of BITProjectRequest
+            properties:
+              errors:
+                description: Errors of this request
+                items:
+                  type: string
+                nullable: true
+                type: array
+                x-kubernetes-list-type: set
+              processed:
+                format: date-time
+                type: string
+              status:
+                description: RequestStatus status values of BITProjectRequest
+                enum:
+                - Created
+                - Error
+                type: string
+            required:
+            - status
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+status:
+  acceptedNames:
+    kind: ""
+    plural: ""
+  conditions: []
+  storedVersions: []

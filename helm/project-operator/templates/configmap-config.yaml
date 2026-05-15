@@ -1,0 +1,20 @@
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: {{ template "project-operator.configName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+  {{- include "project-operator.labels" . | nindent 4 }}
+data:
+  config.yaml: |
+    {{- .Values.config | toYaml | nindent 4 }}
+{{- range $path, $bytes := $.Files.Glob "resources/config/network-policies/*.tpl" }}
+{{( printf "# %s" $path) | nindent 2 }}
+{{ base $path | indent 2 }}: |
+{{ $.Files.Get $path | indent 4 }}
+{{- end -}}
+{{- range $path, $bytes := $.Files.Glob "resources/config/generic/*.tpl" }}
+{{( printf "# %s" $path) | nindent 2 }}
+{{ base $path | indent 2 }}: |
+{{ $.Files.Get $path | indent 4 }}
+{{- end -}}

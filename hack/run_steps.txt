@@ -1,0 +1,132 @@
+# MANUAL install
+
+$ pwd
+/home/rlourenc/workspace/bit/project-operator
+
+$ oc whoami --v=6
+I0208 17:09:42.991952 1248297 loader.go:372] Config loaded from file:  /home/rlourenc/.kube/config
+I0208 17:09:43.003726 1248297 round_trippers.go:454] GET https://api.crc.testing:6443/apis/user.openshift.io/v1/users/~ 200 OK in 10 milliseconds
+kubeadmin
+
+$ oc new-project bit-demo
+Now using project "bit-demo" on server "https://api.crc.testing:6443".
+
+$ make install
+/home/rlourenc/workspace/bit/project-operator/bin/controller-gen "crd:trivialVersions=true,preserveUnknownFields=false" rbac:roleName=manager-role webhook paths="./..." output:crd:artifacts:config=config/crd/bases
+cp config/crd/bases/project.example.*.yaml helm/project-operator/crds/
+go run cmd/role-merger/main.go config/rbac/role.yaml helm/project-operator/templates/rbac/operator/clusterrole.yaml
+2022/02/08 17:11:26 roles helm/project-operator/templates/rbac/operator/clusterrole.yaml not changed
+/home/rlourenc/workspace/bit/project-operator/bin/kustomize build config/crd | kubectl apply -f -
+customresourcedefinition.apiextensions.k8s.io/bitprojectconfigurations.project.example.com created
+customresourcedefinition.apiextensions.k8s.io/bitprojectrequests.project.example.com created
+customresourcedefinition.apiextensions.k8s.io/bitprojects.project.example.com created
+
+$ make build
+go build -ldflags "-X github.com/bit/project-operator/version.Version=v1.0.0 -X github.com/bit/project-operator/version.Build=make" -a -installsuffix cgo -o project-operator main.go
+
+$ helm install helm/project-operator --generate-name
+NAME: project-operator-1644336767
+LAST DEPLOYED: Tue Feb  8 17:12:48 2022
+NAMESPACE: bit-demo
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NOTES:
+1. helm templates/* are applied only once, at operator deployment time.
+2. resources/config is applied to every new requested namespace.
+
+$ export SKIP_WEBHOOK=false; export POD_NAMESPACE=bit-demo; export CONFIG_CONFIGMAP_NAME=project-operator-config; ./project-operator
+{"level":"info","ts":"2022-02-08T17:13:09.712+0100","logger":"setup","msg":"starting operator","version":"v1.0.0","build":"make","golang":"go1.17.2"}
+{"level":"info","ts":"2022-02-08T17:13:10.766+0100","msg":"Throttling request took 1.036563044s, request: GET:https://api.crc.testing:6443/apis/tuned.openshift.io/v1?timeout=32s\n"}
+{"level":"info","ts":"2022-02-08T17:13:12.819+0100","logger":"controller-runtime.metrics","msg":"metrics server is starting to listen","addr":":8080"}
+{"level":"info","ts":"2022-02-08T17:13:12.819+0100","logger":"controller-runtime.builder","msg":"Registering a mutating webhook","GVK":"project.example.com/v2, Kind=BITProject","path":"/mutate-project-example-com-v2-bitproject"}
+{"level":"info","ts":"2022-02-08T17:13:12.819+0100","logger":"controller-runtime.webhook","msg":"registering webhook","path":"/mutate-project-example-com-v2-bitproject"}
+{"level":"info","ts":"2022-02-08T17:13:12.819+0100","logger":"controller-runtime.builder","msg":"Registering a validating webhook","GVK":"project.example.com/v2, Kind=BITProject","path":"/validate-project-example-com-v2-bitproject"}
+{"level":"info","ts":"2022-02-08T17:13:12.819+0100","logger":"controller-runtime.webhook","msg":"registering webhook","path":"/validate-project-example-com-v2-bitproject"}
+{"level":"info","ts":"2022-02-08T17:13:12.819+0100","logger":"setup","msg":"starting manager"}
+{"level":"info","ts":"2022-02-08T17:13:12.819+0100","logger":"controller-runtime.manager","msg":"starting metrics server","path":"/metrics"}
+{"level":"info","ts":"2022-02-08T17:13:12.819+0100","logger":"controller-runtime.webhook.webhooks","msg":"starting webhook server"}
+{"level":"info","ts":"2022-02-08T17:13:12.819+0100","logger":"controllers.Config","msg":"Processing config","configmap":"bit-demo/project-operator-config"}
+{"level":"info","ts":"2022-02-08T17:13:12.819+0100","logger":"controller-runtime.manager.controller.bitproject","msg":"Starting EventSource","reconciler group":"project.example.com","reconciler kind":"BITProject","source":"kind source: /, Kind="}
+
+
+
+# SCRIPTED install
+
+$ pwd
+/home/rlourenc/workspace/bit/project-operator
+
+$ oc login ... ...
+
+$ oc new-project bit-demo
+
+$ ./build-run-off-cluster.sh
+
+[*] oc project bit-demo
+
+[*] make uninstall
+
+[*] uninstall existing helm release
+
+[*] make install
+/home/rlourenc/workspace/bit/project-operator/bin/controller-gen "crd:trivialVersions=true,preserveUnknownFields=false" rbac:roleName=manager-role webhook paths="./..." output:crd:artifacts:config=config/crd/bases
+cp config/crd/bases/project.example.*.yaml helm/project-operator/crds/
+go run cmd/role-merger/main.go config/rbac/role.yaml helm/project-operator/templates/rbac/operator/clusterrole.yaml
+2022/02/08 16:53:38 roles helm/project-operator/templates/rbac/operator/clusterrole.yaml not changed
+/home/rlourenc/workspace/bit/project-operator/bin/kustomize build config/crd | kubectl apply -f -
+customresourcedefinition.apiextensions.k8s.io/bitprojectconfigurations.project.example.com created
+customresourcedefinition.apiextensions.k8s.io/bitprojectrequests.project.example.com created
+customresourcedefinition.apiextensions.k8s.io/bitprojects.project.example.com created
+
+[*] build project-operator
+go build -ldflags "-X github.com/bit/project-operator/version.Version=v1.0.0 -X github.com/bit/project-operator/version.Build=make" -a -installsuffix cgo -o project-operator main.go
+
+[*] helm install helm/project-operator --generate-name
+NAME: project-operator-1644335639
+LAST DEPLOYED: Tue Feb  8 16:54:00 2022
+NAMESPACE: bit-demo
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NOTES:
+1. helm templates/* are applied only once, at operator deployment time.
+2. resources/config is applied to every new requested namespace.
+
+[*] SKIP_WEBHOOK=false POD_NAMESPACE=bit-demo CONFIG_CONFIGMAP_NAME=project-operator-config /home/rlourenc/workspace/bit/project-operator/project-operator
+{"level":"info","ts":"2022-02-08T16:54:00.886+0100","logger":"setup","msg":"starting operator","version":"v1.0.0","build":"make","golang":"go1.17.2"}
+{"level":"info","ts":"2022-02-08T16:54:01.943+0100","msg":"Throttling request took 1.031168281s, request: GET:https://api.crc.testing:6443/apis/console.openshift.io/v1?timeout=32s\n"}
+{"level":"info","ts":"2022-02-08T16:54:03.998+0100","logger":"controller-runtime.metrics","msg":"metrics server is starting to listen","addr":":8080"}
+{"level":"info","ts":"2022-02-08T16:54:03.999+0100","logger":"controller-runtime.builder","msg":"Registering a mutating webhook","GVK":"project.example.com/v2, Kind=BITProject","path":"/mutate-project-example-com-v2-bitproject"}
+{"level":"info","ts":"2022-02-08T16:54:03.999+0100","logger":"controller-runtime.webhook","msg":"registering webhook","path":"/mutate-project-example-com-v2-bitproject"}
+{"level":"info","ts":"2022-02-08T16:54:03.999+0100","logger":"controller-runtime.builder","msg":"Registering a validating webhook","GVK":"project.example.com/v2, Kind=BITProject","path":"/validate-project-example-com-v2-bitproject"}
+{"level":"info","ts":"2022-02-08T16:54:03.999+0100","logger":"controller-runtime.webhook","msg":"registering webhook","path":"/validate-project-example-com-v2-bitproject"}
+{"level":"info","ts":"2022-02-08T16:54:03.999+0100","logger":"setup","msg":"starting manager"}
+{"level":"info","ts":"2022-02-08T16:54:03.999+0100","logger":"controller-runtime.manager","msg":"starting metrics server","path":"/metrics"}
+{"level":"info","ts":"2022-02-08T16:54:03.999+0100","logger":"controller-runtime.manager.controller.configmap","msg":"Starting EventSource","reconciler group":"","reconciler kind":"ConfigMap","source":"kind source: /, Kind="}
+{"level":"info","ts":"2022-02-08T16:54:03.999+0100","logger":"controller-runtime.manager.controller.bitprojectrequest","msg":"Starting EventSource","reconciler group":"project.example.com","reconciler kind":"BITProjectRequest","source":"kind source: /, Kind="}
+{"level":"info","ts":"2022-02-08T16:54:03.999+0100","logger":"controller-runtime.manager.controller.bitproject","msg":"Starting EventSource","reconciler group":"project.example.com","reconciler kind":"BITProject","source":"kind source: /, Kind="}
+{"level":"info","ts":"2022-02-08T16:54:03.999+0100","logger":"controller-runtime.manager.controller.clusterrole","msg":"Starting EventSource","reconciler group":"rbac.authorization.k8s.io","reconciler kind":"ClusterRole","source":"kind source: /, Kind="}
+{"level":"info","ts":"2022-02-08T16:54:03.999+0100","logger":"controller-runtime.webhook.webhooks","msg":"starting webhook server"}
+{"level":"info","ts":"2022-02-08T16:54:03.999+0100","logger":"controller-runtime.certwatcher","msg":"Updated current TLS certificate"}
+{"level":"info","ts":"2022-02-08T16:54:04.000+0100","logger":"controller-runtime.webhook","msg":"serving webhook server","host":"","port":9443}
+{"level":"info","ts":"2022-02-08T16:54:04.000+0100","logger":"controllers.Config","msg":"Processing config","configmap":"bit-demo/project-operator-config"}
+{"level":"info","ts":"2022-02-08T16:54:04.001+0100","logger":"controller-runtime.certwatcher","msg":"Starting certificate watcher"}
+{"level":"info","ts":"2022-02-08T16:54:04.099+0100","logger":"controller-runtime.manager.controller.bitprojectrequest","msg":"Starting Controller","reconciler group":"project.example.com","reconciler kind":"BITProjectRequest"}
+{"level":"info","ts":"2022-02-08T16:54:04.100+0100","logger":"controller-runtime.manager.controller.bitproject","msg":"Starting EventSource","reconciler group":"project.example.com","reconciler kind":"BITProject","source":"kind source: /, Kind="}
+{"level":"info","ts":"2022-02-08T16:54:04.101+0100","logger":"controller-runtime.manager.controller.clusterrole","msg":"Starting Controller","reconciler group":"rbac.authorization.k8s.io","reconciler kind":"ClusterRole"}
+{"level":"info","ts":"2022-02-08T16:54:04.201+0100","logger":"controller-runtime.manager.controller.bitproject","msg":"Starting Controller","reconciler group":"project.example.com","reconciler kind":"BITProject"}
+{"level":"info","ts":"2022-02-08T16:54:04.300+0100","logger":"controller-runtime.manager.controller.bitprojectrequest","msg":"Starting workers","reconciler group":"project.example.com","reconciler kind":"BITProjectRequest","worker count":1}
+{"level":"info","ts":"2022-02-08T16:54:04.300+0100","logger":"controller-runtime.manager.controller.configmap","msg":"Starting Controller","reconciler group":"","reconciler kind":"ConfigMap"}
+{"level":"info","ts":"2022-02-08T16:54:04.300+0100","logger":"controller-runtime.manager.controller.configmap","msg":"Starting workers","reconciler group":"","reconciler kind":"ConfigMap","worker count":1}
+{"level":"info","ts":"2022-02-08T16:54:04.300+0100","logger":"controllers.Config","msg":"Processing config","configmap":"bit-demo/project-operator-config"}
+{"level":"info","ts":"2022-02-08T16:54:04.301+0100","logger":"controller-runtime.manager.controller.clusterrole","msg":"Starting workers","reconciler group":"rbac.authorization.k8s.io","reconciler kind":"ClusterRole","worker count":1}
+{"level":"info","ts":"2022-02-08T16:54:04.301+0100","logger":"controller-runtime.manager.controller.bitproject","msg":"Starting workers","reconciler group":"project.example.com","reconciler kind":"BITProject","worker count":1}
+{"level":"info","ts":"2022-02-08T16:54:04.301+0100","logger":"controllers.Config","msg":"Config loaded","configmap":"bit-demo/project-operator-config"}
+{"level":"info","ts":"2022-02-08T16:54:04.301+0100","logger":"controllers.Config","msg":"Config loaded","configmap":"bit-demo/project-operator-config"}
+{"level":"info","ts":"2022-02-08T16:54:04.305+0100","logger":"controllers.ClusterRoleReconciler","msg":"synchronized clusterrole","clusterrole":"/view","from":"view","resourceVersion":40383987,"to":"bit-project-view","excluded":[]}
+{"level":"info","ts":"2022-02-08T16:54:04.314+0100","logger":"controllers.ClusterRoleReconciler","msg":"synchronized clusterrole","clusterrole":"/edit","from":"edit","resourceVersion":40384010,"to":"bit-project-edit","excluded":["/pods/portforward","networking.k8s.io/networkpolicies"]}
+...
+...
+...
+...
+

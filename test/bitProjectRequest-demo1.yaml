@@ -1,0 +1,18 @@
+apiVersion: project.example.com/v2
+kind: BITProjectRequest
+metadata:
+  name: demo1-dev
+spec:
+  classification: C1
+  access:
+    editors:
+      - name: myGroup
+    viewers:
+      - name: default
+        kind: ServiceAccount
+        namespace: demo1-dev
+  orgGroup:
+    - id: A12344
+  serviceCode: C221
+  contactEmails:
+    - ricardo.lourenco@example.com
